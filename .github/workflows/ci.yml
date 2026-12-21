@@ -78,7 +78,7 @@ jobs:
       - name: Install Deps
         run: |
           sudo add-apt-repository ppa:wireshark-dev/stable
-          sudo apt-get update & sudo apt-get install cmake libwireshark-dev libcjson-dev make clang libgcrypt20-dev
+          sudo apt-get update & sudo apt-get install cmake libwireshark-dev libcjson-dev make clang libgcrypt20-dev libglib2.0-dev
       - name: Configure GCC 13
         run: |
           echo "CC=gcc-13" >> $GITHUB_ENV
