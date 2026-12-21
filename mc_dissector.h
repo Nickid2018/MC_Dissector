@@ -16,8 +16,8 @@
 #define MCJE_FILTER "mcje"
 #define MCBE_FILTER "mcbe"
 
-#define PLUGIN_VERSION "1.4.4"
-#define PROTOCOL_DATA_VERSION "2.4"
+#define PLUGIN_VERSION "1.5.0"
+#define PROTOCOL_DATA_VERSION "2.5"
 
 #if defined(DEBUG)
 #define WS_LOG(format, ...) ws_log("", LOG_LEVEL_CRITICAL, format, ##__VA_ARGS__)
