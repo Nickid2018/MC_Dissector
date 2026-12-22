@@ -83,6 +83,22 @@ Linux 需要确保安装`cjson`，下载构建文件后把`mcdissector.so`文件
 绝大多数情况下，这些注入点都是**稳定**的，即不会被模组修改，
 因此此注入可以在大多数情况下（包括原版、未知混淆表的客户端、Fabric/Forge/NeoForge等模组加载器）正常工作。
 
+更新：对于版本不低于 26.4-snapshot-5 的版本，Mojang 修改了密钥交换逻辑（目前为 ECDH）和发包顺序。
+因此，对于这些版本**不能指定密钥**，必须使用无参数的参数并指定记录密钥文件。
+
+对于 26.4-snapshot-5 ~ 26.4-snapshot-8，注入点有如下特征：
+- 类文件常量池包含字符串`AES/CFB8/NoPadding`。
+- 方法具有下列描述符`(Ljava/security/Key;[B)[B`。
+- 方法字节码中包含`iconst_1`指令。
+- 此注入点通常代表了`net.minecraft.util.Crypt#encryptUsingKey`。
+
+对于 >= 26.4-snapshot-9，注入点有如下特征：
+- 类文件常量池包含字符串`Authentication failed: {}`。
+- 方法字节码中包含 LDC 指令并加载字符串`Protocol error`。
+- 此注入点通常代表了`net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl#handleKey`。
+
+与之前的注入点一致，这些注入点也是稳定的，模组加载器及模组不会修改这些文件。
+
 ## 加密连接（基岩版）
 
 对于基岩版，所有连接均被加密，因此必须使用 DLL 注入或者模组获取客户端与服务端的对称加密密钥。
@@ -132,7 +148,13 @@ Linux 需要确保安装`cjson`，下载构建文件后把`mcdissector.so`文件
 
 ## 构建项目（Linux）
 
-需要在系统包管理中安装相应库（例如，`ubuntu`下的`libwireshark-dev`，`libcjson-dev`），并确保有`cmake`构建工具即可直接使用`cmake`编译。
+需要在系统包管理中安装相应库，并确保有`cmake`构建工具即可直接使用`cmake`编译。
+
+下列库需要安装：
+- `libwireshark-dev`
+- `libcjson-dev`
+- `libgcrypt20-dev`
+- `libglib2.0-dev`
 
 ## 许可证
 

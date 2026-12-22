@@ -103,6 +103,23 @@ The vast majority of the time, these injection points are **stable**, meaning th
 so this injection can work in most cases, including vanilla clients,
 clients with unknown obfuscation mappings, and mod loaders like Fabric/Forge/NeoForge.
 
+UPDATE: For versions >= 26.4-snapshot-5, mojang has changed key exchange method (ECDH now) and packets order.
+These versions CANNOT pin a key for all encrypted connection, you must specify a key log file and make the plugin read it.
+
+For 26.4-snapshot-5 ~ 26.4-snapshot-8, the injection features are:
+- Class Constant Pool contains string `AES/CFB8/NoPadding`.
+- The method has the descriptor `(Ljava/security/Key;[B)[B`.
+- The method has `iconst_1` instuction.
+- This injection point usually represents `net.minecraft.util.Crypt#encryptUsingKey`.
+
+For >= 26.4-snapshot-9, the injection features are:
+- Class Constant Pool contains string `Authentication failed: {}`.
+- The method has an LDC instruction loads string `Protocol error`.
+- This injection point usually represents `net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl#handleKey`.
+
+Like previous injection points, these injection points are also stable in the foreseeable future.
+Mod loaders like Fabric/Forge/NeoForge and their mods should also not change these codes.
+
 ## Encrypted Connection (Bedrock Edition)
 
 For Bedrock Edition, all connections are encrypted. Therefore, a DLL injection or a mod is required to get the symmetric encryption key between the client and server.
@@ -150,7 +167,14 @@ Building this project requires Wireshark source code with configured dependencie
 
 ## How To Build Projects (Linux)
 
-You need to install the corresponding libraries in the system package manager, and ensure that the `cmake` build tool is available so that you can directly use cmake to compile.
+You need to install the corresponding libraries in the system package manager,
+and ensure that the `cmake` build tool is available so that you can directly use cmake to compile.
+
+Following packages are needed:
+- `libwireshark-dev`
+- `libcjson-dev`
+- `libgcrypt20-dev`
+- `libglib2.0-dev`
 
 ## License
 
